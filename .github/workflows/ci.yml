@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Syntax check script.js
+        run: node --check script.js
+
+      - name: Syntax check md5.js
+        run: node --check md5.js
+
+      - name: Verify required files
+        run: |
+          test -f index.html
+          test -f styles.css
+          test -f script.js
+          test -f md5.js
+          grep -q "IdentityForge" index.html
+          grep -q "escapeHtml" script.js
+          grep -q "sanitizeName" script.js
