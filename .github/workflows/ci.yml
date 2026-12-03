@@ -5,6 +5,7 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  workflow_call:
 
 permissions:
   contents: read
@@ -12,6 +13,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -20,19 +22,38 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+          cache: npm
 
-      - name: Syntax check script.js
-        run: node --check script.js
+      - name: Install dev dependencies
+        run: npm ci
 
-      - name: Syntax check md5.js
-        run: node --check md5.js
+      - name: Syntax check
+        run: npm run check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Dependency audit
+        run: npm audit --audit-level=high
 
       - name: Verify required files
         run: |
           test -f index.html
           test -f styles.css
           test -f script.js
+          test -f core.js
+          test -f live.js
           test -f md5.js
           grep -q "IdentityForge" index.html
-          grep -q "escapeHtml" script.js
-          grep -q "sanitizeName" script.js
+          grep -q "escapeHtml" core.js
+          grep -q "sanitizeName" core.js
+          if grep -Eq "script-src[^;]*'unsafe-inline'" index.html; then echo "CSP must not allow inline scripts"; exit 1; fi
+          if grep -Eq '\son[a-z]+="' index.html script.js; then echo "inline event handlers are not allowed"; exit 1; fi
+
+      - name: Unit, regression and compatibility tests
+        run: npm test
+
+      - name: Browser end-to-end tests
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: npm run test:e2e
