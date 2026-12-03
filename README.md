@@ -9,15 +9,13 @@
 
 - **Names**: display-name style patterns with search links (Google, DuckDuckGo, Brave, Bing, Yandex, Reddit, GitHub users, Archive.org, Facebook, X, TikTok, Flickr, VK, LinkedIn, maps, phone/email dorks, document filetype dorks, Pastebin).
 - **Logins**: username-style patterns with platform profile links and a combined common-email Google search.
-- **Live Discovery**: direct existence checks against GitHub’s public user API for the top scored login patterns. Results show Found / Not found / Rate limited / Error, plus profile metadata when present. Other major platforms block browser cross-origin checks; use the Logins tab links or external enumerators for those.
+- **Live Discovery**: direct existence checks against GitHub’s public user API for the top 12 scored login patterns that are valid GitHub usernames (patterns with `.` or `_` are skipped because GitHub does not allow them). 
 - **Email tools**: per-address links to Epieos, Predicta Search, and search engines.
 - **Avatars**: GitHub profile image and Gravatar lookups (MD5 of the constructed addresses).
 - **Unavatar**: lazy-loaded avatar checks via unavatar.io (rate-limited; use sparingly).
 - **Permutator**: flat list of generated email addresses.
 
 - Each pattern carries a score (5–99). Higher scores appear first. Green badges mark the strongest candidates, blue the mid-tier, grey the rest.
-
-  <img width="1259" height="589" alt="IdentyPrint" src="https://github.com/user-attachments/assets/52050591-12a6-4f72-92ef-73365f7d5d4d" />
 
 ### `Scoring and filtering`
 
@@ -29,6 +27,13 @@
 
 - If a four-digit year is supplied, the tool also generates the year ±1 and ±2 as suffixes on login patterns.
 - A limited leetspeak transform (a→4, e→3, i→1, o→0, s→5) is applied only to the highest-scoring login patterns to avoid combinatorial explosion.
+- Login patterns drop spaces and apostrophes (`Mary Ann O'Brien` → `maryann.obrien`); display-name patterns keep them.
+
+### `Privacy and exports`
+
+- Searched names are not stored. Versions up to 2.2.0 kept the last 12 searches in `localStorage` (`if-history`); 2.3.0 deletes that entry on load. Only the theme choice is stored.
+- JSON exports contain the clean pattern in the first column (2.2.0 prefixed it with the score).
+- CSV cells starting with `= + - @` are prefixed with `'` so spreadsheets do not evaluate them as formulas.
 
 ### `Notice`
 
